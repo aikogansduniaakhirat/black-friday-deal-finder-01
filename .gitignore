@@ -1,0 +1,7 @@
+out/
+# Keep full third-party article captures and verbatim excerpts local.
+research/*
+.tools/
+node_modules/
+*.log
+.DS_Store
