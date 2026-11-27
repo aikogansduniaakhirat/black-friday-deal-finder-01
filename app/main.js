@@ -66,8 +66,10 @@ function render() {
  $('#result-count').textContent = `${list.length} of ${deals.length} finds`;
  $('#results-title').textContent = state.savedOnly ? 'Your saved finds' : 'The good finds';
  $('#empty').hidden = list.length > 0;
- $('#empty-message').textContent = state.savedOnly && saved.size === 0 ? 'Build your own shortlist. Tap the bookmark on any find to keep it here.' : 'Try a broader search or give your filters a little breathing room.';
- $('#empty-reset').textContent = state.savedOnly && saved.size === 0 ? 'Discover the deals' : 'Clear search & filters';
+ const noSavedFinds = state.savedOnly && saved.size === 0;
+ $('#empty h3').textContent = noSavedFinds ? 'No saved finds yet.' : state.savedOnly ? 'No saved finds match these filters.' : 'No receipts for that one.';
+ $('#empty-message').textContent = noSavedFinds ? 'Your shortlist is empty. Discover the deals and bookmark a find to save it here.' : state.savedOnly ? 'Your bookmarks are still saved. Clear search and filters to see them.' : 'Try a broader search or give your filters a little breathing room.';
+ $('#empty-reset').textContent = noSavedFinds ? 'Discover the deals' : 'Clear search & filters';
  $('#saved-count').textContent = saved.size;
  $('#saved').classList.toggle('active', state.savedOnly);
  $('#discover').classList.toggle('active', !state.savedOnly);
@@ -109,7 +111,7 @@ $('#grid').addEventListener('click',e=>{const save=e.target.closest('[data-save]
 $('#dialog-content').addEventListener('click',e=>{const save=e.target.closest('[data-save]');if(save){toggleSaved(save.dataset.save, { restoreFocus: false });save.textContent=saved.has(save.dataset.save)?'Remove from saved':'Save this find';}});
 $('#active-filters').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const key=b.dataset.remove;if(key==='query'){$('#search').value='';state.query='';}else if(key==='category')state.category='All finds';else if(key==='store')state.store='All stores';else if(key==='min'){state.min=0;$('#discount').value=0;}else{state[key]=false;$('#'+key).checked=false;}render();});
 $('#reset').addEventListener('click', reset);
-$('#empty-reset').addEventListener('click',()=>{state.savedOnly=false;reset();});
+$('#empty-reset').addEventListener('click',()=>{if(state.savedOnly && saved.size === 0)state.savedOnly=false;reset();});
 $('#saved').addEventListener('click',()=>{state.savedOnly=true;reset();});
 $('#discover').addEventListener('click',()=>{state.savedOnly=false;reset();});
 for(const id of ['method','learn','snapshot-info'])$('#'+id).addEventListener('click',showPromise);
